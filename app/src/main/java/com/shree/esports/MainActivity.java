@@ -16,106 +16,154 @@ public class MainActivity extends Activity {
     int balance = 0;
 
     int bg = Color.rgb(12, 17, 32);
-    int cyan = Color.CYAN;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+
+        android.content.SharedPreferences prefs =
+            getSharedPreferences("shree_esports", MODE_PRIVATE);
+
+        playerName = prefs.getString("player_name", "Gamer");
+        playerUID = prefs.getString("player_uid", "Not Added");
+        balance = prefs.getInt("demo_balance", 0);
+
         showHome();
     }
 
+    void saveProfile() {
+        getSharedPreferences("shree_esports", MODE_PRIVATE)
+            .edit()
+            .putString("player_name", playerName)
+            .putString("player_uid", playerUID)
+            .apply();
+    }
+
     void setup(String heading) {
-        layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(24, 35, 24, 24);
-        layout.setBackgroundColor(bg);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(bg);
+        root.setPadding(20, 22, 20, 16);
 
         TextView title = new TextView(this);
         title.setText(heading);
-        title.setTextSize(27);
+        title.setTextSize(25);
         title.setTextColor(Color.WHITE);
         title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
-        layout.addView(title);
+        title.setPadding(4, 8, 4, 18);
 
-        setContentView(layout);
+        root.addView(title);
+
+        ScrollView scroll = new ScrollView(this);
+
+        layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        scroll.addView(layout);
+
+        root.addView(scroll,
+            new LinearLayout.LayoutParams(-1, 0, 1));
+
+        setContentView(root);
     }
 
     void addText(String text) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextSize(18);
+        tv.setTextSize(17);
         tv.setTextColor(Color.WHITE);
-        tv.setPadding(8, 18, 8, 18);
+        tv.setPadding(8, 12, 8, 12);
         layout.addView(tv);
     }
 
     void addButton(String name, Runnable action) {
         Button button = new Button(this);
         button.setText(name);
-        button.setTextSize(17);
+        button.setTextSize(16);
 
-        LinearLayout.LayoutParams params =
-            new LinearLayout.LayoutParams(
-                -1, -2);
-        params.setMargins(0, 9, 0, 9);
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1, -2);
 
-        layout.addView(button, params);
+        p.setMargins(0, 6, 0, 6);
+
+        layout.addView(button, p);
         button.setOnClickListener(v -> action.run());
     }
 
+    EditText field(String hint) {
+        EditText e = new EditText(this);
+        e.setHint(hint);
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(Color.LTGRAY);
+        e.setSingleLine(true);
+        layout.addView(e);
+        return e;
+    }
+
     void backButton() {
-        addButton("BACK TO HOME", () -> showHome());
+        addButton("BACK TO HOME", this::showHome);
     }
 
     void showHome() {
         setup("SHREE eSPORTS");
+
         addText("YOUR GAMING. YOUR GLORY.");
         addText("WELCOME " + playerName.toUpperCase() + "!");
+        addText("Player UID: " + playerUID);
 
-        addButton("TOURNAMENTS", () -> tournaments());
-        addButton("JOIN MATCH", () -> joinMatch());
-        addButton("LEADERBOARD", () -> leaderboard());
-        addButton("MY PROFILE", () -> profile());
-        addButton("MY WALLET", () -> wallet());
+        addButton("TOURNAMENTS", this::tournaments);
+        addButton("JOIN MATCH", this::joinMatch);
+        addButton("LEADERBOARD", this::leaderboard);
+        addButton("MY PROFILE", this::profile);
+        addButton("MY WALLET", this::wallet);
     }
 
     void tournaments() {
         setup("TOURNAMENTS");
-        addText("AVAILABLE TOURNAMENTS");
-        addText("1. BGMI Solo Tournament");
-        addText("Entry Fee: Demo");
-        addText("Prize Pool: Demo");
+
+        addText("BGMI SOLO TOURNAMENT");
+        addText("Entry Fee: Not announced");
+        addText("Prize Pool: Not announced");
         addText("Status: Coming Soon");
-        addText("2. Free Fire Tournament");
+
+        addText("FREE FIRE TOURNAMENT");
+        addText("Entry Fee: Not announced");
+        addText("Prize Pool: Not announced");
         addText("Status: Coming Soon");
+
+        addText("Registration will be enabled after server connection.");
+
         backButton();
     }
 
     void joinMatch() {
         setup("JOIN MATCH");
-        addText("Enter your match room ID");
 
-        EditText room = new EditText(this);
-        room.setHint("Room ID");
-        room.setTextColor(Color.WHITE);
-        room.setHintTextColor(Color.GRAY);
-        layout.addView(room);
+        addText("Enter room details shared by organiser.");
 
-        EditText password = new EditText(this);
-        password.setHint("Room Password");
-        password.setTextColor(Color.WHITE);
-        password.setHintTextColor(Color.GRAY);
-        layout.addView(password);
+        EditText room = field("Room ID");
+        EditText password = field("Room Password");
 
         addButton("SUBMIT", () -> {
-            if (room.getText().toString().trim().isEmpty()) {
-                Toast.makeText(this, "Enter Room ID",
-                    Toast.LENGTH_SHORT).show();
+
+            String id = room.getText().toString().trim();
+            String pass = password.getText().toString().trim();
+
+            if (id.isEmpty()) {
+                room.setError("Room ID is required");
+                room.requestFocus();
+
+            } else if (pass.isEmpty()) {
+                password.setError("Password is required");
+                password.requestFocus();
+
             } else {
-                Toast.makeText(this,
-                    "Match joining is not connected yet",
-                    Toast.LENGTH_LONG).show();
+                new AlertDialog.Builder(this)
+                    .setTitle("Not connected")
+                    .setMessage("Live match joining is not connected to a server yet.")
+                    .setPositiveButton("OK", null)
+                    .show();
             }
         });
 
@@ -124,28 +172,34 @@ public class MainActivity extends Activity {
 
     void leaderboard() {
         setup("LEADERBOARD");
+
         addText("TOP PLAYERS");
-        addText("1. Coming Soon");
-        addText("2. Coming Soon");
-        addText("3. Coming Soon");
-        addText("Leaderboard will update after matches.");
+        addText("Leaderboard data is not available yet.");
+        addText("It will appear after match results are connected.");
+
         backButton();
     }
 
     void profile() {
         setup("MY PROFILE");
+
         addText("Player Name: " + playerName);
         addText("Player UID: " + playerUID);
 
         addButton("EDIT PROFILE", () -> {
-            EditText name = new EditText(this);
-            name.setHint("Player Name");
-
-            EditText uid = new EditText(this);
-            uid.setHint("Game UID");
 
             LinearLayout form = new LinearLayout(this);
             form.setOrientation(LinearLayout.VERTICAL);
+            form.setPadding(16, 8, 16, 0);
+
+            EditText name = new EditText(this);
+            name.setHint("Player Name");
+            name.setText(playerName.equals("Gamer") ? "" : playerName);
+
+            EditText uid = new EditText(this);
+            uid.setHint("Game UID");
+            uid.setText(playerUID.equals("Not Added") ? "" : playerUID);
+
             form.addView(name);
             form.addView(uid);
 
@@ -153,12 +207,14 @@ public class MainActivity extends Activity {
                 .setTitle("Edit Profile")
                 .setView(form)
                 .setPositiveButton("SAVE", (d, w) -> {
-                    if (!name.getText().toString().trim().isEmpty())
-                        playerName = name.getText().toString();
 
-                    if (!uid.getText().toString().trim().isEmpty())
-                        playerUID = uid.getText().toString();
+                    String n = name.getText().toString().trim();
+                    String u = uid.getText().toString().trim();
 
+                    if (!n.isEmpty()) playerName = n;
+                    if (!u.isEmpty()) playerUID = u;
+
+                    saveProfile();
                     profile();
                 })
                 .setNegativeButton("CANCEL", null)
@@ -170,22 +226,27 @@ public class MainActivity extends Activity {
 
     void wallet() {
         setup("MY WALLET");
-        addText("DEMO WALLET BALANCE");
+
+        addText("DEMO BALANCE");
         addText("Rs. " + balance);
 
-        addButton("ADD MONEY", () -> {
-            Toast.makeText(this,
-                "Payment gateway not connected yet",
-                Toast.LENGTH_LONG).show();
-        });
+        addText("Display-only demo wallet. No real money is stored.");
 
-        addButton("TRANSACTION HISTORY", () -> {
+        addButton("ADD MONEY", () ->
             new AlertDialog.Builder(this)
-                .setTitle("History")
-                .setMessage("No transactions yet.")
+                .setTitle("Payments unavailable")
+                .setMessage("Payment gateway and secure server are not configured yet.")
                 .setPositiveButton("OK", null)
-                .show();
-        });
+                .show()
+        );
+
+        addButton("TRANSACTION HISTORY", () ->
+            new AlertDialog.Builder(this)
+                .setTitle("Transaction History")
+                .setMessage("No transactions recorded.")
+                .setPositiveButton("OK", null)
+                .show()
+        );
 
         backButton();
     }
