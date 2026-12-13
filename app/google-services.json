@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "561410630832",
+    "project_id": "shree-esports",
+    "storage_bucket": "shree-esports.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:561410630832:android:5d3117a6e9c0502476c775",
+        "android_client_info": {
+          "package_name": "com.shree.esports"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "561410630832-dspv4ng043rcqqtbq5akur7gji3a63dv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnZ_16kZcHabI3E2v1Lu7fU-zP6NGmOcM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "561410630832-dspv4ng043rcqqtbq5akur7gji3a63dv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
